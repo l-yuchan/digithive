@@ -111,7 +111,7 @@ try {
   await saveEvidence(evidenceDir, "schedule.json", schedule);
   if (schedule?.workflow_id !== DAILY_SEARCH_WORKFLOW_ID) throw new Error("daily_schedule_missing");
   const rawFiles = app.harness.deps.db
-    .query("SELECT path FROM whiteboard_documents WHERE path LIKE 'records/web/%'")
+    .query("SELECT path FROM whiteboard_documents WHERE path LIKE 'records/research/%'")
     .all();
   const digest = app.harness.deps.db
     .query(

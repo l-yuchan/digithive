@@ -93,10 +93,10 @@ try {
   const sources = await app.request("/api/whiteboard?limit=100", { token });
   const sourceBody = DocumentList.parse(await responseBody(sources));
   receipts.push({ action: "project-sources", status: sources.status, body: sourceBody });
-  if (!sourceBody.documents.some((document) => document.path.startsWith("records/canvas/"))) {
+  if (!sourceBody.documents.some((document) => document.path.startsWith("records/courses/"))) {
     throw new Error("missing_canvas_projection");
   }
-  if (!sourceBody.documents.some((document) => document.path.startsWith("records/gmail/"))) {
+  if (!sourceBody.documents.some((document) => document.path.startsWith("records/inbox/"))) {
     throw new Error("missing_mail_projection");
   }
   const note = await documentPost(app, token, {

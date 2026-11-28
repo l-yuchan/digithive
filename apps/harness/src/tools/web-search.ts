@@ -18,6 +18,8 @@ const ArchivedSchema = z.array(
 export type WebSearchArchive = (
   query: string,
   hits: readonly SearchHit[],
+  /** The run that searched, recorded on each archive so its own author may cite it. */
+  runId: string,
 ) => Promise<readonly ArchiveRef[]> | readonly ArchiveRef[];
 
 export type WebSearchToolDeps = {
@@ -57,7 +59,7 @@ export function webSearchTools(deps: WebSearchToolDeps): ToolRuntime[] {
       },
       action: "read",
       conversation: true,
-      execute: async (args, _context) => {
+      execute: async (args, context) => {
         const input = ArgsSchema.parse(args);
         const outcome = await service.search({
           query: input.query,
@@ -66,7 +68,9 @@ export function webSearchTools(deps: WebSearchToolDeps): ToolRuntime[] {
         });
         if (!outcome.ok) return JSON.stringify(outcome);
         try {
-          const refs = ArchivedSchema.parse(await deps.archive(outcome.query, outcome.results));
+          const refs = ArchivedSchema.parse(
+            await deps.archive(outcome.query, outcome.results, context.runId),
+          );
           return JSON.stringify({ ...outcome, archives: refs });
         } catch (error) {
           return JSON.stringify({

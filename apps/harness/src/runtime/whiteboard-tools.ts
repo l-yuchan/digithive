@@ -14,7 +14,7 @@ export function createWhiteboardTools(input: {
   const whiteboard = createWhiteboardStore(input.db, input.root);
   whiteboard.refresh();
   const evidence = createWhiteboardEvidence();
-  const archive = (query: string, hits: readonly SearchHit[]) => {
+  const archive = (query: string, hits: readonly SearchHit[], runId: string) => {
     const archiveId = crypto.randomUUID();
     const now = Date.now();
     const iso = new Date(now).toISOString();
@@ -32,6 +32,9 @@ export function createWhiteboardTools(input: {
           query,
           url: hit.url,
           position: hit.position,
+          // The digest tells the agent to cite what it read, so the archive must be readable
+          // like any other evidence rather than failing `operational_document_read_only`.
+          retrievedBy: runId,
         },
         now,
       });
