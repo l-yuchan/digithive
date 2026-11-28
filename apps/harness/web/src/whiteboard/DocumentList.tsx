@@ -1,6 +1,19 @@
 import { formatDateTime } from "../format";
 import type { WhiteboardSummary } from "./whiteboardApi";
-import { KIND_LABELS, statusLabel } from "./whiteboardText";
+import { KIND_LABELS, sourceLabel, statusLabel } from "./whiteboardText";
+
+/**
+ * Who wrote it, in one word: the owner, an agent, or the account a source collected. The
+ * owner asked for notes and agent notes to share one tree "as long as the source is clear".
+ */
+function authorBadge(source: Readonly<Record<string, unknown>>): string {
+  const type = typeof source["type"] === "string" ? source["type"] : null;
+  if (type === "user") return "나";
+  if (type === "agent") return "에이전트";
+  const account = source["accountLabel"];
+  if (typeof account === "string" && account.length > 0) return sourceLabel(source);
+  return sourceLabel(source);
+}
 
 export function DocumentList({
   documents,
@@ -46,6 +59,9 @@ export function DocumentList({
                 <span className="whiteboard-document-head">
                   <strong>{document.title}</strong>
                   <span className="badge">{KIND_LABELS[document.kind]}</span>
+                  <span className="badge" data-testid="whiteboard-document-source">
+                    {authorBadge(document.source)}
+                  </span>
                 </span>
                 <code className="whiteboard-document-path">{document.path}</code>
                 <span className="whiteboard-document-meta run-meta">

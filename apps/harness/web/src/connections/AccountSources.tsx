@@ -3,9 +3,10 @@ import { SOURCE_LABELS, type Collector } from "./accounts";
 import { formatDateTime } from "../format";
 
 /**
- * A source switch is a permission: it decides whether this account's information
- * may be used at all, by conversations, briefings and collection schedules. It is
- * not a collection switch; collection is an ordinary schedule.
+ * A source switch is a collection switch (2026-11-28): it decides whether this account's
+ * source keeps bringing in new items. What was already collected stays on the whiteboard and
+ * agents keep reading it — personal-data tools reach around the board and are gone, so the
+ * switch no longer has to mean "may this information be used".
  */
 /** Why the last attempt ran, from the source's own detail field. */
 const REASON_LABELS: Record<string, string> = {
@@ -24,7 +25,7 @@ function sourceState(
   source: AccountSource,
   connected: boolean,
 ): { label: string; className: string } {
-  if (!source.enabled) return { label: "사용 안 함", className: "" };
+  if (!source.enabled) return { label: "수집 안 함", className: "" };
   if (!connected) return { label: "연결 필요", className: "failed" };
   if (!source.lastAttemptAt && !source.lastSyncAt && !source.error)
     return { label: "확인 전", className: "" };
@@ -63,16 +64,16 @@ export function AccountSources({
                   type="checkbox"
                   checked={source.enabled}
                   disabled={disabled}
-                  aria-label={`${SOURCE_LABELS[source.source]} 정보 사용`}
+                  aria-label={`${SOURCE_LABELS[source.source]} 수집`}
                   onChange={(event) => onToggle(source.source, event.target.checked)}
                 />
-                정보 사용
+                수집
               </label>
             </div>
             <p className="run-meta">
               {source.enabled
-                ? "대화 검색, 브리핑, 수집 스케줄이 이 정보를 사용할 수 있습니다."
-                : "사용을 끄면 대화 검색·브리핑·수집이 모두 이 정보를 읽지 않습니다."}
+                ? "새 자료를 계속 가져옵니다. 수집한 자료는 화이트보드에서 대화와 브리핑이 읽습니다."
+                : "새 자료를 더 가져오지 않습니다. 이미 모은 자료는 화이트보드에 그대로 남고, 대화와 브리핑은 계속 읽습니다."}
             </p>
             <p className="run-meta">
               {using.length > 0

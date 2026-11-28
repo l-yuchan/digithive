@@ -25,7 +25,7 @@ const STATUS_LABELS: Record<string, string> = {
   current: "현재",
   superseded: "이전 기록",
   enabled: "사용 중",
-  disabled: "사용 안 함",
+  disabled: "수집 안 함",
 };
 
 export function statusLabel(status: string): string {
