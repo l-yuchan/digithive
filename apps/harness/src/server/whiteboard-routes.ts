@@ -60,20 +60,31 @@ export async function handleWhiteboardRequest(
           .object({
             query: z.string().max(500).optional(),
             kind: z.enum(["record", "thread", "commitment", "watch"]).optional(),
+            group: z.string().min(1).max(512).optional(),
+            source: z.string().min(1).max(64).optional(),
+            after: z.string().min(1).optional(),
+            before: z.string().min(1).optional(),
             limit: z.coerce.number().int().min(1).max(200).default(50),
           })
           .parse({
             query: url.searchParams.get("query") ?? undefined,
             kind: url.searchParams.get("kind") ?? undefined,
+            group: url.searchParams.get("group") ?? undefined,
+            source: url.searchParams.get("source") ?? undefined,
+            after: url.searchParams.get("after") ?? undefined,
+            before: url.searchParams.get("before") ?? undefined,
             limit: url.searchParams.get("limit") ?? undefined,
           });
-        return json({
-          documents: deps.whiteboard.list({
-            limit: input.limit,
-            ...(input.query === undefined ? {} : { query: input.query }),
-            ...(input.kind === undefined ? {} : { kind: input.kind }),
-          }),
+        const documents = deps.whiteboard.list({
+          limit: input.limit,
+          ...(input.query === undefined ? {} : { query: input.query }),
+          ...(input.kind === undefined ? {} : { kind: input.kind }),
+          ...(input.group === undefined ? {} : { group: input.group }),
+          ...(input.source === undefined ? {} : { source: input.source }),
+          ...(input.after === undefined ? {} : { after: input.after }),
+          ...(input.before === undefined ? {} : { before: input.before }),
         });
+        return json({ documents, total: documents[0]?.total ?? 0 });
       }
       if (request.method === "POST") {
         const parsed = writeSchema.safeParse(await request.json().catch(() => null));

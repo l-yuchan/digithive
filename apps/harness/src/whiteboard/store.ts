@@ -17,6 +17,7 @@ import {
   indexWhiteboard,
   pathForDocument,
   queryIndex,
+  type IndexedHit,
 } from "./sqlite-index";
 import { projectOperationalDocuments } from "./projector";
 import { WhiteboardUpdateSchema, WhiteboardWriteSchema, normalizeDocumentPath } from "./schema";
@@ -30,7 +31,6 @@ import {
   type WhiteboardMap,
   type WhiteboardSource,
   type WhiteboardStore,
-  type WhiteboardSummary,
   type WhiteboardUpdateInput,
   type WhiteboardWriteInput,
 } from "./types";
@@ -82,7 +82,7 @@ export function createWhiteboardStore(db: Database, root: string): WhiteboardSto
     indexWhiteboard(db, absoluteRoot);
   }
 
-  function list(input: WhiteboardListInput = {}): WhiteboardSummary[] {
+  function list(input: WhiteboardListInput = {}): IndexedHit[] {
     refresh();
     return queryIndex(db, input);
   }
@@ -176,6 +176,7 @@ export function createWhiteboardStore(db: Database, root: string): WhiteboardSto
       })),
     groupExists: (prefix) => groupCounts(db, prefix).length > 0 || countUnder(db, prefix) > 0,
     resolvePath,
+    idForPath,
     read,
     write,
     update,
@@ -205,15 +206,21 @@ export function createWhiteboardStore(db: Database, root: string): WhiteboardSto
   }
 
   /**
-   * A path that no longer exists is resolved through the path the document used to have, so
-   * a reference written before a layout move keeps naming the same document.
+   * The document a path names: its current path, or — for a path a document was moved away
+   * from — the current path of that same id. `read` then addresses it by id.
    */
-  function resolvePath(path: string): string | null {
+  function resolvePath(raw: string): string | null {
     refresh();
+    const path = raw.endsWith(".md") ? raw : raw + ".md";
     if (readDocumentFile(absoluteRoot, path) !== null) return path;
-    const canonical = path.endsWith(".md") ? path : path + ".md";
-    const ids = idsForPaths(db, [path, canonical]);
-    const id = ids.get(path) ?? ids.get(canonical);
+    const id = idsForPaths(db, [path]).get(path);
     return id === undefined ? null : pathForDocument(db, id);
+  }
+
+  /** The id a path names, current or one the document moved away from. */
+  function idForPath(raw: string): string | null {
+    refresh();
+    const path = raw.endsWith(".md") ? raw : raw + ".md";
+    return idsForPaths(db, [path]).get(path) ?? null;
   }
 }

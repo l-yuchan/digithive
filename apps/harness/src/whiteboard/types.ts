@@ -90,7 +90,13 @@ export type WhiteboardStore = {
   readonly root: string;
   /** Reconcile disk into the index, then materialize every operational source. */
   refresh(): void;
-  list(input?: WhiteboardListInput): WhiteboardSummary[];
+  /**
+   * Documents matching the filters. `total` on each row is how many matched in all, so a
+   * caller knows its page was cut; `score` is the rank when a query was given.
+   */
+  list(
+    input?: WhiteboardListInput,
+  ): (WhiteboardSummary & { score: number | null; total: number })[];
   /** Counts per group (one level of the given prefix) — the answer to `ls`. */
   map(input?: { readonly group?: string }): WhiteboardMap;
   /** Children of one group, each with the number of documents beneath it. */
@@ -99,6 +105,8 @@ export type WhiteboardStore = {
   groupExists(prefix: string): boolean;
   /** Resolves a path (old layout included) to the document's canonical path. */
   resolvePath(path: string): string | null;
+  /** The id behind a path, current or one the document moved away from. */
+  idForPath(path: string): string | null;
   read(id: string): WhiteboardDocument | null;
   write(input: WhiteboardWriteInput): WhiteboardDocument;
   update(input: WhiteboardUpdateInput): WhiteboardDocument;
